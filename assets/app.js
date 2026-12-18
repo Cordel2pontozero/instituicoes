@@ -136,8 +136,14 @@
         fora.appendChild(ligacao);
         var espera = document.createElement('p');
         espera.setAttribute('role', 'status');
-        espera.textContent = 'Carregando a agenda…';
-        iframe.addEventListener('load', function () { espera.remove(); });
+        espera.textContent = 'Carregando a agenda. Pode levar alguns segundos…';
+        // O quadro "carrega" antes de o calendário aparecer: o aviso só sai quando o Calendly diz que está pronto.
+        window.addEventListener('message', function pronto(m) {
+          if (m.origin !== 'https://calendly.com' || !m.data || m.data.event !== 'calendly.event_type_viewed') return;
+          window.removeEventListener('message', pronto);
+          espera.remove();
+        });
+        setTimeout(function () { espera.remove(); }, 30000);
         botaoAgenda.hidden = true;
         area.appendChild(espera);
         area.appendChild(iframe);
