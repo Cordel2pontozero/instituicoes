@@ -62,7 +62,7 @@
       'Plano que simulei no site:',
       '- ' + r.estudantes.toLocaleString('pt-BR') + ' estudantes, ' + P.PRECOS.nomesFrequencia[r.frequencia] +
         ', ' + r.professores.toLocaleString('pt-BR') + (r.professores === 1 ? ' professor' : ' professores'),
-      '- ' + P.reais(r.preco) + ' por simulado; ' + P.reais(r.mensal) + ' por mês; ' + P.reais(r.totalPeriodo) +
+      '- ' + P.reais(r.precoMedio) + (r.partes.length > 1 ? ' por simulado, em média; ' : ' por simulado; ') + P.reais(r.mensal) + ' por mês; ' + P.reais(r.totalPeriodo) +
         ' no período (' + P.PERIODO.texto + ')',
     ];
   }

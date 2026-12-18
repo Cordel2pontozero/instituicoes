@@ -110,7 +110,7 @@
               <input id="estudantes" type="number" inputmode="numeric" min="1" max="100000" step="1" value="60">
               <input id="estudantes-faixa" type="range" min="1" max="300" step="1" value="60" aria-label="Estudantes (barra)">
             </div>
-            <p class="ajuda">Até 40 estudantes, cada simulado sai a R$ 6,90. Acima de 40, parte de R$ 5,90 e vai caindo até 100 estudantes.</p>
+            <p class="ajuda">Os 40 primeiros estudantes saem a R$ 6,90 por simulado; do 41º em diante, a R$ 5,90, e o preço segue caindo até o 100º.</p>
           </div>
 
           <fieldset class="campo">
@@ -121,7 +121,7 @@
               <input type="radio" name="frequencia" id="f3" value="3"><label for="f3">3<small>por mês</small></label>
               <input type="radio" name="frequencia" id="f4" value="4"><label for="f4">4<small>semanal</small></label>
             </div>
-            <p class="ajuda">Com mais simulados no mês, o preço de cada um cai: R$ 5,00 com 2 por mês e R$ 4,50 com 4 por mês (acima de 40 estudantes).</p>
+            <p class="ajuda">Com mais simulados no mês, o preço de cada um cai: do 41º estudante em diante, R$ 5,00 com 2 por mês e R$ 4,50 com 4 por mês.</p>
           </fieldset>
 
           <div class="campo">
@@ -134,9 +134,10 @@
         </form>
 
         <div class="resultado" aria-live="polite">
-          <p class="por-simulado">Preço por simulado</p>
-          <p class="preco" id="r-preco">R$ 5,00</p>
+          <p class="por-simulado" id="r-rotulo">Preço por simulado</p>
+          <p class="preco" id="r-preco">–</p>
           <p class="detalhe" id="r-detalhe"></p>
+          <ul class="faixas" id="r-faixas" aria-label="Como a conta se divide"></ul>
           <div class="numeros">
             <div class="numero"><span>Por mês</span><strong id="r-mensal">–</strong><small id="r-mensal-qtd"></small></div>
             <div class="numero"><span>Por estudante no período</span><strong id="r-estudante">–</strong><small>tudo incluído</small></div>
@@ -163,7 +164,7 @@
         <summary>Ver a tabela de preços (preliminar)</summary>
         <div class="tabela-rolagem">
           <table id="tabela-precos">
-            <caption class="suave" style="caption-side: bottom; text-align: left; padding-top: 8px; font-size: .85rem;">Preço por simulado de redação de um estudante. Piso de R$ 3,90.</caption>
+            <caption class="suave" style="caption-side: bottom; text-align: left; padding-top: 8px; font-size: .85rem;">Preço por simulado. Cada faixa vale só para os estudantes que estão nela: numa escola com 50, os 40 primeiros pagam a 1ª linha e os outros 10, a 2ª. Piso de R$ 3,90.</caption>
             <thead><tr><th scope="col">Estudantes</th><th scope="col">1 por mês</th><th scope="col">2 por mês</th><th scope="col">3 por mês</th><th scope="col">4 por mês</th></tr></thead>
             <tbody></tbody>
           </table>
@@ -192,8 +193,14 @@
       <h2>Agende 20 minutos com a equipe</h2>
       <p class="suave">Mostramos a Arara funcionando, com uma redação de verdade, e tiramos as dúvidas da coordenação.</p>
       <div class="agenda-caixa" id="agenda-area">
-        <p>Diga o melhor dia e horário, e a equipe confirma o encontro pelo Google Meet.</p>
-        <a class="botao" href="#interesse" data-interesse="i-demo">Pedir um horário</a>
+        <p><strong>Horários de atendimento (horário de Brasília)</strong></p>
+        <ul class="horarios">
+          <li><strong>Segunda a quarta</strong> 8h às 11h40</li>
+          <li><strong>Quinta e sexta</strong> 13h30 às 17h</li>
+          <li><strong>Sábado</strong> 9h às 12h</li>
+        </ul>
+        <p id="agenda-frase">Diga o melhor dia e horário, e a equipe confirma o encontro pelo Google Meet.</p>
+        <a class="botao" id="agenda-botao" href="#interesse" data-interesse="i-demo">Pedir um horário</a>
       </div>
     </div>
   </section>
@@ -266,6 +273,7 @@
       <span class="rotulo">Perguntas</span>
       <h2>Antes de conversar</h2>
       <details><summary>O que conta como um uso?</summary><p>Cada simulado de redação de um estudante: a redação enviada e corrigida nas cinco competências do ENEM.</p></details>
+      <details><summary>Como o preço muda com o número de estudantes?</summary><p>Por faixa. Os 40 primeiros estudantes pagam o preço da primeira faixa, e só os seguintes pagam os preços menores. O total cresce aos poucos, e o preço médio de cada simulado cai.</p></details>
       <details><summary>O número de professores muda o preço?</summary><p>Não. Todos os professores que acompanharem a turma têm o tutorial do educador, a formação síncrona pelo Google Meet e o contato com a equipe, sem custo.</p></details>
       <details><summary>Qual é o período?</summary><p>Preliminarmente, de março à primeira semana de novembro. O período final fica no contrato.</p></details>
       <details><summary>Os valores do simulador são definitivos?</summary><p>Não. São valores preliminares, para a escola ter uma estimativa. Preço, período e condições finais ficam no contrato.</p></details>

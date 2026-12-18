@@ -5,7 +5,7 @@
   // Ajustes da página
   // ------------------------------------------------------------------
   var CONFIG = {
-    // Link da página de agendamento do Google Agenda (Agenda de horários > Compartilhar).
+    // Link do evento de 20 minutos no Calendly (ex.: https://calendly.com/conta/demonstracao-arara).
     // Vazio = o botão "Pedir um horário" leva ao formulário de interesse, já marcado.
     agendaUrl: '',
   };
@@ -35,6 +35,7 @@
     var corpo = $('#tabela-precos tbody');
     if (!corpo) return;
     corpo.innerHTML = '';
+    var faixasUsadas = r ? r.partes.map(function (p) { return p.faixa.nome; }) : [];
     P.tabela().forEach(function (linha) {
       var tr = document.createElement('tr');
       var th = document.createElement('td');
@@ -43,7 +44,7 @@
       linha.precos.forEach(function (preco, i) {
         var td = document.createElement('td');
         td.textContent = P.reais(preco);
-        if (r && linha.faixa === r.faixa.nome && i + 1 === r.frequencia) td.className = 'atual';
+        if (r && faixasUsadas.indexOf(linha.faixa) >= 0 && i + 1 === r.frequencia) td.className = 'atual';
         tr.appendChild(td);
       });
       corpo.appendChild(tr);
@@ -52,11 +53,20 @@
 
   function atualizar() {
     var r = simulacao();
-    $('#r-preco').textContent = P.reais(r.preco);
-    var detalhe = r.faixa.nome + ' · ' + P.PRECOS.nomesFrequencia[r.frequencia];
-    if (r.descontoFrequencia) detalhe += ' · desconto de ' + P.reais(r.descontoFrequencia) + ' pela frequência';
-    if (r.noPiso) detalhe += ' · preço mínimo';
-    $('#r-detalhe').textContent = detalhe;
+    $('#r-rotulo').textContent = r.partes.length > 1 ? 'Preço médio por simulado' : 'Preço por simulado';
+    $('#r-preco').textContent = P.reais(r.precoMedio);
+    $('#r-detalhe').textContent = inteiro(r.estudantes) + (r.estudantes === 1 ? ' estudante' : ' estudantes') +
+      ' · ' + P.PRECOS.nomesFrequencia[r.frequencia];
+    // Como a conta se divide nas faixas (só quando há mais de uma).
+    var faixas = $('#r-faixas');
+    faixas.innerHTML = '';
+    if (r.partes.length > 1) {
+      r.partes.forEach(function (p) {
+        var li = document.createElement('li');
+        li.textContent = inteiro(p.estudantes) + (p.estudantes === 1 ? ' estudante a ' : ' estudantes a ') + P.reais(p.preco);
+        faixas.appendChild(li);
+      });
+    }
     $('#r-mensal').textContent = P.reais(r.mensal);
     $('#r-mensal-qtd').textContent = inteiro(r.simuladosMes) + ' simulados';
     $('#r-periodo').textContent = P.reais(r.totalPeriodo);
@@ -97,17 +107,35 @@
   // Agenda
   var area = $('#agenda-area');
   if (area) {
-    if (CONFIG.agendaUrl) {
-      var iframe = document.createElement('iframe');
-      iframe.src = CONFIG.agendaUrl;
-      iframe.title = 'Agendar demonstração de 20 minutos';
-      iframe.loading = 'lazy';
-      area.innerHTML = '';
-      area.appendChild(iframe);
-      var abrir = document.createElement('p');
-      abrir.innerHTML = '<a target="_blank" rel="noopener">Abrir a agenda em outra aba</a>';
-      abrir.querySelector('a').href = CONFIG.agendaUrl;
-      area.appendChild(abrir);
+    if (/^https:\/\//.test(CONFIG.agendaUrl)) {
+      // O Calendly só carrega no clique: antes disso, nada de fora entra na página.
+      $('#agenda-frase').textContent = 'Escolha o dia e o horário livres, e o convite com o link do Google Meet chega no seu e-mail.';
+      var botaoAgenda = $('#agenda-botao');
+      botaoAgenda.textContent = 'Ver horários livres';
+      botaoAgenda.href = CONFIG.agendaUrl;
+      botaoAgenda.target = '_blank';
+      botaoAgenda.rel = 'noopener';
+      botaoAgenda.removeAttribute('data-interesse');
+      botaoAgenda.addEventListener('click', function (evento) {
+        evento.preventDefault();
+        var endereco = new URL(CONFIG.agendaUrl);
+        endereco.searchParams.set('embed_domain', location.hostname || 'instituicoes.cordel2pontozero.com');
+        endereco.searchParams.set('embed_type', 'Inline');
+        var iframe = document.createElement('iframe');
+        iframe.src = endereco.href;
+        iframe.title = 'Agendar demonstração de 20 minutos';
+        var fora = document.createElement('p');
+        var ligacao = document.createElement('a');
+        ligacao.href = CONFIG.agendaUrl;
+        ligacao.target = '_blank';
+        ligacao.rel = 'noopener';
+        ligacao.textContent = 'Abrir a agenda em outra aba';
+        fora.appendChild(ligacao);
+        botaoAgenda.hidden = true;
+        area.appendChild(iframe);
+        area.appendChild(fora);
+        iframe.focus();
+      });
     }
   }
 
