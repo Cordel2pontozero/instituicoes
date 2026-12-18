@@ -7,7 +7,7 @@
   var CONFIG = {
     // Link do evento de 20 minutos no Calendly (ex.: https://calendly.com/conta/demonstracao-arara).
     // Vazio = o botão "Pedir um horário" leva ao formulário de interesse, já marcado.
-    agendaUrl: '',
+    agendaUrl: 'https://calendly.com/contato-cordel2pontozero/30min',
   };
 
   var P = window.PrecosCordel;
@@ -110,6 +110,9 @@
     if (/^https:\/\//.test(CONFIG.agendaUrl)) {
       // O Calendly só carrega no clique: antes disso, nada de fora entra na página.
       $('#agenda-frase').textContent = 'Escolha o dia e o horário livres, e o convite com o link do Google Meet chega no seu e-mail.';
+      // Os horários valem os do Calendly: a lista fixa da página sai, para não haver duas versões.
+      var horarios = area.querySelector('.horarios');
+      if (horarios) { horarios.hidden = true; horarios.previousElementSibling.hidden = true; }
       var botaoAgenda = $('#agenda-botao');
       botaoAgenda.textContent = 'Ver horários livres';
       botaoAgenda.href = CONFIG.agendaUrl;
@@ -131,7 +134,12 @@
         ligacao.rel = 'noopener';
         ligacao.textContent = 'Abrir a agenda em outra aba';
         fora.appendChild(ligacao);
+        var espera = document.createElement('p');
+        espera.setAttribute('role', 'status');
+        espera.textContent = 'Carregando a agenda…';
+        iframe.addEventListener('load', function () { espera.remove(); });
         botaoAgenda.hidden = true;
+        area.appendChild(espera);
         area.appendChild(iframe);
         area.appendChild(fora);
         iframe.focus();

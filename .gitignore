@@ -1,0 +1,5 @@
+# Nunca enviar segredos
+*secret*
+*token*
+*.txt
+.env*
