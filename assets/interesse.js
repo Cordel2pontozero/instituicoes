@@ -59,8 +59,8 @@
     var P = window.PrecosCordel;
     return [
       '',
-      'Plano que simulei no site:',
-      '- ' + r.estudantes.toLocaleString('pt-BR') + ' estudantes, ' + P.PRECOS.nomesFrequencia[r.frequencia] +
+      'Plano que está no simulador:',
+      '- ' + r.estudantes.toLocaleString('pt-BR') + (r.estudantes === 1 ? ' estudante, ' : ' estudantes, ') + P.PRECOS.nomesFrequencia[r.frequencia] +
         ', ' + r.professores.toLocaleString('pt-BR') + (r.professores === 1 ? ' professor' : ' professores'),
       '- ' + P.reais(r.precoMedio) + (r.partes.length > 1 ? ' por simulado, em média; ' : ' por simulado; ') + P.reais(r.mensal) + ' por mês; ' + P.reais(r.totalPeriodo) +
         ' no período (' + P.PERIODO.texto + ')',
@@ -68,7 +68,7 @@
   }
 
   function montarMensagem() {
-    var partes = ['Olá, Cordel 2.0! Quero levar a Arara para a minha escola.', ''];
+    var partes = ['Olá, Cordel 2.0! Quero levar a Arara para a minha instituição.', ''];
     var linhas = linhasDoFormulario();
     for (var i = 0; i < linhas.length; i++) { partes.push(linhas[i][0] + ': ' + linhas[i][1]); }
     var mensagem = form.elements.mensagem ? texto(form.elements.mensagem) : '';
@@ -91,6 +91,8 @@
     if (marcado) {
       marcado.setAttribute('aria-invalid', 'true');
       marcado.setAttribute('aria-describedby', 'interesse-erro');
+      // O aviso fica junto do campo, e não no fim do formulário.
+      if (erro) { (marcado.tagName === 'FIELDSET' ? marcado : marcado.parentNode).appendChild(erro); }
     }
   }
 
@@ -98,7 +100,7 @@
     var nome = form.elements.nome;
     var escola = form.elements.escola;
     if (nome && !texto(nome)) { return { campo: nome, foco: nome, frase: 'Escreva o seu nome.' }; }
-    if (escola && !texto(escola)) { return { campo: escola, foco: escola, frase: 'Escreva o nome da escola ou da rede.' }; }
+    if (escola && !texto(escola)) { return { campo: escola, foco: escola, frase: 'Escreva o nome da escola, do cursinho ou da rede.' }; }
     var grupo = form.querySelector('fieldset[data-rotulo]');
     var mensagem = form.elements.mensagem;
     if (grupo && marcadosEm(grupo).length === 0 && !(mensagem && texto(mensagem))) {
@@ -122,16 +124,16 @@
 
   function enviarPorEmail(mensagem) {
     var escola = form.elements.escola ? texto(form.elements.escola) : '';
-    var assunto = 'Arara na escola' + (escola ? ': ' + escola : '');
+    var assunto = 'Arara na instituição' + (escola ? ': ' + escola : '');
     var inicio = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(assunto) + '&body=';
     var endereco = inicio + encodeURIComponent(mensagem.replace(/\n/g, '\r\n'));
     if (endereco.length <= LIMITE_DO_MAILTO) {
       abrir(endereco, false);
-      mostrar(situacao, 'A mensagem abriu no seu programa de e-mail. Confira e envie por lá. Se nada abriu, escreva para ' + EMAIL + '.');
+      mostrar(situacao, 'A mensagem abriu no seu programa de e-mail. Confira e envie por lá. Se nada abriu, use "Copiar a mensagem" e escreva para ' + EMAIL + '.');
       return;
     }
     var semCopia = function () {
-      mostrar(situacao, 'A mensagem ficou longa para ir pelo e-mail e não deu para copiá-la. Encurte a mensagem, envie pelo WhatsApp ou escreva direto para ' + EMAIL + '.');
+      mostrar(situacao, 'A mensagem ficou longa para ir pelo e-mail e não deu para copiá-la. Encurte a mensagem ou escreva direto para ' + EMAIL + '.');
     };
     mostrar(situacao, 'A mensagem ficou longa para ir inteira pelo e-mail: ela foi copiada. Cole no corpo do e-mail que abriu, confira e envie.');
     copiar(mensagem, semCopia);
@@ -141,6 +143,10 @@
   // O botão do WhatsApp só aparece com este script e com um número no formulário.
   var botaoDoWhatsapp = form.querySelector('button[data-canal="whatsapp"]');
   if (botaoDoWhatsapp && WHATSAPP) { botaoDoWhatsapp.hidden = false; }
+
+  // Copiar serve a quem usa e-mail no navegador; só aparece onde o navegador deixa copiar.
+  var botaoDeCopiar = form.querySelector('button[data-canal="copiar"]');
+  if (botaoDeCopiar && window.navigator && window.navigator.clipboard) { botaoDeCopiar.hidden = false; }
 
   var botoes = form.querySelectorAll('button[data-canal]');
   for (var b = 0; b < botoes.length; b++) {
@@ -155,8 +161,8 @@
     var falta = oQueFalta();
     if (falta) {
       mostrar(situacao, '');
-      mostrar(erro, falta.frase);
       marcar(falta.campo);
+      mostrar(erro, falta.frase);
       if (falta.foco && typeof falta.foco.focus === 'function') { falta.foco.focus(); }
       return;
     }
@@ -166,17 +172,31 @@
     if (escolhido === 'whatsapp' && WHATSAPP) {
       abrir('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(mensagem), true);
       mostrar(situacao, 'A mensagem abriu no WhatsApp, numa aba nova. Confira e envie por lá. Se nada abriu, escreva para ' + EMAIL + '.');
+    } else if (escolhido === 'copiar') {
+      mostrar(situacao, 'Mensagem copiada. Cole num e-mail para ' + EMAIL + '.');
+      copiar(mensagem, function () { mostrar(situacao, 'Não deu para copiar. Escreva direto para ' + EMAIL + '.'); });
     } else {
       enviarPorEmail(mensagem);
     }
   });
 
-  // Ligações que já marcam um interesse no formulário ("Quero esta proposta", "Pedir um horário").
+  // Corrigiu o campo, o aviso sai.
+  form.addEventListener('input', function (evento) {
+    if (!marcado) { return; }
+    var falta = oQueFalta();
+    if (marcado.contains(evento.target) || !falta || falta.campo !== marcado) { mostrar(erro, ''); marcar(null); }
+  });
+
+  // Ligações que já marcam um interesse no formulário ("Receber a proposta", "Pedir um horário").
   var atalhos = document.querySelectorAll('a[data-interesse]');
   for (var a = 0; a < atalhos.length; a++) {
     atalhos[a].addEventListener('click', function () {
       var caixa = document.getElementById(this.getAttribute('data-interesse'));
-      if (caixa && caixa.type === 'checkbox') { caixa.checked = true; }
+      if (caixa && caixa.type === 'checkbox') {
+        caixa.checked = true;
+        if (marcado && marcado.contains(caixa)) { mostrar(erro, ''); marcar(null); }
+      }
+      if (caixa && caixa.id === 'i-proposta' && form.elements.incluir_simulacao) { form.elements.incluir_simulacao.checked = true; }
     });
   }
 

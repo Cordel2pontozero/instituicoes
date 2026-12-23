@@ -40,7 +40,7 @@
   };
 
   var PERIODO = {
-    texto: 'março à primeira semana de novembro',
+    texto: 'de março à primeira semana de novembro',
     curto: 'mar. a 1ª sem. de nov.',
     meses: 8.25, // 8 meses (março a outubro) e 1 semana
   };
@@ -106,7 +106,7 @@
       lista.push('Com 4 simulados por mês (semanal), cada simulado sai a ' + reais(semanal) + (n > 40 ? ', em média.' : '.'));
     }
     if (n <= 40) {
-      lista.push('Do 41º estudante em diante, cada simulado sai a ' + reais(precoDaFaixa(PRECOS.faixas[1], f)) + '.');
+      lista.push('Do 41º ao 59º estudante, cada simulado sai a ' + reais(precoDaFaixa(PRECOS.faixas[1], f)) + '.');
     } else if (n < 100) {
       lista.push('Do 100º estudante em diante, cada simulado sai a ' + reais(precoDaFaixa(PRECOS.faixas[4], f)) + '.');
     }

@@ -38,7 +38,8 @@
     var faixasUsadas = r ? r.partes.map(function (p) { return p.faixa.nome; }) : [];
     P.tabela().forEach(function (linha) {
       var tr = document.createElement('tr');
-      var th = document.createElement('td');
+      var th = document.createElement('th');
+      th.scope = 'row';
       th.textContent = linha.faixa;
       tr.appendChild(th);
       linha.precos.forEach(function (preco, i) {
@@ -55,9 +56,12 @@
     var r = simulacao();
     $('#r-rotulo').textContent = r.partes.length > 1 ? 'Preço médio por simulado' : 'Preço por simulado';
     $('#r-preco').textContent = P.reais(r.precoMedio);
+    var porEstudanteMes = P.reais(Math.round(r.mensal / r.estudantes * 100) / 100);
+    $('#r-estudante-mes').textContent = porEstudanteMes;
     $('#r-detalhe').textContent = inteiro(r.estudantes) + (r.estudantes === 1 ? ' estudante' : ' estudantes') +
       ' · ' + P.PRECOS.nomesFrequencia[r.frequencia];
-    // Como a conta se divide nas faixas (só quando há mais de uma).
+    // Como a conta se divide nas faixas (só quando há mais de uma), junto da tabela.
+    $('#r-divisao').hidden = r.partes.length < 2;
     var faixas = $('#r-faixas');
     faixas.innerHTML = '';
     if (r.partes.length > 1) {
@@ -68,10 +72,12 @@
       });
     }
     $('#r-mensal').textContent = P.reais(r.mensal);
-    $('#r-mensal-qtd').textContent = inteiro(r.simuladosMes) + ' simulados';
+    // Mesma conta da seção "A conta da correção": 10 minutos por texto.
+    var horas = Math.round(r.simuladosMes * 10 / 60);
+    $('#r-mensal-qtd').textContent = inteiro(r.simuladosMes) + (r.simuladosMes === 1 ? ' simulado' : ' simulados') +
+      (horas >= 1 ? '. À mão, a 10 min por texto, ' + (horas === 1 ? 'seria 1 h' : 'seriam ' + inteiro(horas) + ' h') + ' de correção.' : '');
     $('#r-periodo').textContent = P.reais(r.totalPeriodo);
-    $('#r-periodo-qtd').textContent = inteiro(r.simuladosPeriodo) + ' simulados · ' + P.PERIODO.curto;
-    $('#r-estudante').textContent = P.reais(r.porEstudantePeriodo);
+    $('#r-periodo-qtd').textContent = inteiro(r.simuladosPeriodo) + ' simulados · ' + P.reais(r.porEstudantePeriodo) + ' por estudante';
     $('#r-professores').textContent = r.professores === 0
       ? 'Para os professores que acompanharem, sem custo:'
       : (r.professores === 1 ? 'Para 1 professor' : 'Para ' + inteiro(r.professores) + ' professores') + ', sem custo:';
@@ -79,6 +85,18 @@
     dicas.innerHTML = '';
     r.dicas.forEach(function (d) { var li = document.createElement('li'); li.textContent = d; dicas.appendChild(li); });
     desenharTabela(r);
+    anunciar(P.reais(r.mensal) + ' por mês, ' + porEstudanteMes + ' por estudante.');
+  }
+
+  // Leitor de tela: uma frase só, depois que a pessoa para de mexer (e nunca ao abrir a página).
+  var espera = null, primeira = true;
+  function anunciar(frase) {
+    if (primeira) { primeira = false; return; }
+    // Quem mexeu no simulador quer que o plano vá na mensagem; quem não mexeu não manda um plano que não escolheu.
+    var incluir = document.querySelector('input[name="incluir_simulacao"]');
+    if (incluir) incluir.checked = true;
+    clearTimeout(espera);
+    espera = setTimeout(function () { $('#r-anuncio').textContent = frase; }, 700);
   }
 
   // Número e barra andam juntos.
@@ -90,7 +108,7 @@
   campoEstudantes.addEventListener('change', function () {
     var v = Math.floor(Number(campoEstudantes.value));
     if (!isFinite(v) || v < 1) v = 1;
-    campoEstudantes.value = String(v);
+    campoEstudantes.value = String(Math.min(v, Number(campoEstudantes.max)));
     atualizar();
   });
   faixaEstudantes.addEventListener('input', function () { campoEstudantes.value = faixaEstudantes.value; atualizar(); });
@@ -148,7 +166,11 @@
         area.appendChild(espera);
         area.appendChild(iframe);
         area.appendChild(fora);
-        iframe.focus();
+        iframe.focus({ preventScroll: true });
+      });
+      // Quem clica em "Agendar demonstração" já pediu a agenda: ela abre junto.
+      Array.prototype.forEach.call(document.querySelectorAll('a[href="#agendar"]'), function (l) {
+        l.addEventListener('click', function () { if (!botaoAgenda.hidden) botaoAgenda.click(); });
       });
     }
   }
