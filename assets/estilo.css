@@ -279,6 +279,8 @@ mark { background: linear-gradient(transparent 62%, #FFD08F 62%); color: inherit
 .fundo-branco .uso { background: var(--creme); }
 .uso h3 { font-size: 1.4rem; }
 .uso p:last-child { margin: 0; }
+.uso ul { margin: 0; padding-left: 1.2em; }
+.uso li { margin: 0 0 6px; }
 @media (max-width: 760px) { .dois { grid-template-columns: 1fr; } .uso { padding: 22px; } }
 .segunda { margin: 40px 0 26px; display: grid; grid-template-columns: .8fr 1.2fr; gap: 32px; align-items: start; }
 .segunda h3 { font-size: 1.5rem; max-width: 12em; }
