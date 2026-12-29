@@ -102,7 +102,7 @@
     var porEstudanteMes = P.reais(Math.round(r.mensal / r.estudantes * 100) / 100);
     $('#r-estudante-mes').textContent = porEstudanteMes;
     $('#r-detalhe').textContent = inteiro(r.estudantes) + (r.estudantes === 1 ? ' estudante' : ' estudantes') +
-      ' · ' + P.PRECOS.nomesFrequencia[r.frequencia] + (r.seguranca ? ' · com o pacote Segurança de Dados (em preparação, sem data para abrir)' : '');
+      ' · ' + P.PRECOS.nomesFrequencia[r.frequencia] + (r.seguranca ? ' · com o pacote Segurança de Dados, mais ' + P.reais(r.adicional) + ' por simulado (em preparação, sem data para abrir)' : '');
     // Como a conta se divide nas faixas (só quando há mais de uma), junto da tabela.
     $('#r-divisao').hidden = r.partes.length < 2;
     var faixas = $('#r-faixas');

@@ -43,8 +43,9 @@
     piso: 4.40,
     // Loja online (conta individual), por simulado: avulso e no pacote de 8 (R$ 49,90).
     online: { avulso: 9.90, pacote: 49.90 / 8 },
-    // Pacote Segurança de Dados (em preparação): acréscimo por simulado.
-    seguranca: 1.00,
+    // Pacote Segurança de Dados (em preparação): acréscimo por simulado, que cai
+    // conforme os simulados por estudante no mês.
+    seguranca: { 1: 1.50, 2: 1.30, 3: 1.10, 4: 0.90 },
   };
 
   // Datas que abrem na página. Quem simula pode trocar as duas.
@@ -103,15 +104,20 @@
     return Math.max(PRECOS.piso, centavos(faixa.preco - (PRECOS.descontoFrequencia[f] || 0)));
   }
 
+  /** Acréscimo do pacote Segurança de Dados nesta frequência, ou zero sem o pacote. */
+  function adicional(frequencia, comSeguranca) {
+    return comSeguranca ? PRECOS.seguranca[frequencia] : 0;
+  }
+
   /** Como os estudantes se dividem nas faixas: [{ faixa, estudantes, preco, mensal }]. */
-  function dividir(estudantes, frequencia, acrescimo) {
+  function dividir(estudantes, frequencia, comSeguranca) {
     var n = normalizar(estudantes, 1, 100000);
     var f = normalizar(frequencia, 1, 4);
     var partes = [];
     PRECOS.faixas.forEach(function (faixa) {
       if (n < faixa.min) return;
       var quantos = Math.min(n, faixa.max) - faixa.min + 1;
-      var preco = centavos(precoDaFaixa(faixa, f) + (acrescimo || 0));
+      var preco = centavos(precoDaFaixa(faixa, f) + adicional(f, comSeguranca));
       partes.push({ faixa: faixa, estudantes: quantos, preco: preco, mensal: centavos(quantos * f * preco) });
     });
     return partes;
@@ -121,8 +127,8 @@
     var n = normalizar(entrada.estudantes, 1, 100000);
     var f = normalizar(entrada.frequencia, 1, 4);
     var professores = normalizar(entrada.professores, 0, 100000);
-    var acrescimo = entrada.seguranca ? PRECOS.seguranca : 0;
-    var partes = dividir(n, f, acrescimo);
+    var comSeguranca = Boolean(entrada.seguranca);
+    var partes = dividir(n, f, comSeguranca);
     var mensal = centavos(partes.reduce(function (soma, p) { return soma + p.mensal; }, 0));
     var simuladosMes = n * f;
     var precoMedio = centavos(mensal / simuladosMes);
@@ -140,26 +146,27 @@
       descontoFrequencia: PRECOS.descontoFrequencia[f] || 0,
       simuladosMes: simuladosMes,
       mensal: mensal,
-      seguranca: Boolean(entrada.seguranca),
+      seguranca: comSeguranca,
+      adicional: adicional(f, comSeguranca),
       periodo: periodo,
       simuladosPeriodo: periodo ? n * periodo.simulados : null,
       totalPeriodo: totalPeriodo,
       porEstudantePeriodo: periodo ? centavos(totalPeriodo / n) : null,
-      dicas: dicas(n, f, acrescimo),
+      dicas: dicas(n, f, comSeguranca),
     };
   }
 
   /** Mostra o próximo degrau de preço, para a escola ver o efeito de usar mais. */
-  function dicas(n, f, acrescimo) {
+  function dicas(n, f, comSeguranca) {
     var lista = [];
     if (f < 4) {
-      var semanal = dividir(n, 4, acrescimo).reduce(function (soma, p) { return soma + p.mensal; }, 0) / (n * 4);
+      var semanal = dividir(n, 4, comSeguranca).reduce(function (soma, p) { return soma + p.mensal; }, 0) / (n * 4);
       lista.push('Com 4 simulados por mês (semanal), cada simulado sai a ' + reais(semanal) + (n > 40 ? ', em média.' : '.'));
     }
     if (n <= 40) {
-      lista.push('Do 41º ao 59º estudante, cada simulado sai a ' + reais(precoDaFaixa(PRECOS.faixas[1], f) + acrescimo) + '.');
+      lista.push('Do 41º ao 59º estudante, cada simulado sai a ' + reais(precoDaFaixa(PRECOS.faixas[1], f) + adicional(f, comSeguranca)) + '.');
     } else if (n < 100) {
-      lista.push('Do 100º estudante em diante, cada simulado sai a ' + reais(precoDaFaixa(PRECOS.faixas[4], f) + acrescimo) + '.');
+      lista.push('Do 100º estudante em diante, cada simulado sai a ' + reais(precoDaFaixa(PRECOS.faixas[4], f) + adicional(f, comSeguranca)) + '.');
     }
     return lista;
   }
