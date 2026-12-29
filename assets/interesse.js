@@ -63,8 +63,8 @@
       '- ' + r.estudantes.toLocaleString('pt-BR') + (r.estudantes === 1 ? ' estudante, ' : ' estudantes, ') + P.PRECOS.nomesFrequencia[r.frequencia] +
         ', ' + r.professores.toLocaleString('pt-BR') + (r.professores === 1 ? ' professor' : ' professores'),
       '- ' + P.reais(r.precoMedio) + (r.partes.length > 1 ? ' por simulado, em média; ' : ' por simulado; ') + P.reais(r.mensal) + ' por mês; ' + P.reais(r.totalPeriodo) +
-        ' no período (' + P.PERIODO.texto + ')',
-    ];
+        ' no período (' + r.periodo.texto + ', ' + r.periodo.simulados + ' por estudante)',
+    ].concat(r.seguranca ? ['- com o pacote Segurança de Dados (em preparação), já somado'] : []);
   }
 
   function montarMensagem() {

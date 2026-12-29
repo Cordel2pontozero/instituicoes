@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#E3820B">
 <link rel="icon" type="image/png" href="assets/logo-cordel.png">
-<link rel="stylesheet" href="assets/estilo.css">
+<link rel="stylesheet" href="assets/estilo.css?v=20261229">
 <noscript><style>.sim-grade { display: none; }</style></noscript>
 </head>
 <body>
@@ -321,6 +321,20 @@
           <p><a href="https://enem.cordel2pontozero.com/enem/Politica_de_Privacidade_Arara_v1.8.pdf" target="_blank" rel="noopener">Política de Privacidade</a> · <a href="https://enem.cordel2pontozero.com/enem/Termo_de_Uso_Arara_v1.9.pdf" target="_blank" rel="noopener">Termo de Uso</a></p>
         </details>
       </div>
+
+      <div class="uso seguranca" id="seguranca-dados">
+        <p class="em-preparo">Em preparação · só para instituições</p>
+        <h3>Pacote Segurança de Dados</h3>
+        <p>Para a instituição que não quer enviar os textos a um provedor externo de IA. As redações da turma serão corrigidas à noite, em lote, por uma IA instalada em equipamento próprio da Cordel 2.0.</p>
+        <ul>
+          <li>Prazo previsto: até 24 horas para a correção e para cada reescrita, conforme o número de redações por dia combinado no contrato.</li>
+          <li>Na correção, o texto não vai a provedor externo de IA. O scanner do rascunho, que usa modelos externos, fica fora do pacote: o estudante digita o texto.</li>
+          <li>Cadastro, textos e notas continuam guardados na plataforma, nas condições do contrato.</li>
+          <li>Mais R$ 1,00 por simulado (valor preliminar).</li>
+        </ul>
+        <p>O pacote ainda não está disponível. Deixe seu contato para saber quando abrir.</p>
+        <p><a class="botao" href="#interesse" data-interesse="i-seguranca">Quero saber quando abrir</a></p>
+      </div>
     </div>
   </section>
 
@@ -365,7 +379,8 @@
       <h2>O preço está aqui, sem precisar pedir</h2>
       <p class="corpo">Cada simulado é uma redação, com correção e reescrita. Com mais estudantes e simulados no mês, o preço médio do simulado cai.</p>
       <!-- Texto fixo: os três valores saem de precos.js e são conferidos por testes/precos.mjs. -->
-      <p class="corpo" id="exemplos-preco">Com 2 simulados por mês, cada estudante sai a <strong>R$ 12,00</strong> ao mês com 30 no plano, <strong>R$ 11,33</strong> com 60 e <strong>R$ 9,67</strong> com 200.</p>
+      <p class="corpo" id="exemplos-preco">Com 2 simulados por mês, cada estudante sai a <strong>R$ 10,80</strong> ao mês com 30 no plano, <strong>R$ 10,66</strong> com 60 e <strong>R$ 9,75</strong> com 200.</p>
+      <p class="corpo" id="comparacao-online">Em grupo, o simulado custa menos do que na loja do estudante. Lá, no Pix, sai de <strong>R$ 9,90</strong> (avulso) a <strong>R$ 6,24</strong> (no pacote de 8). Aqui, começa em <strong>R$ 5,60</strong> e chega a <strong>R$ 4,40</strong> para cada estudante a partir do 100º, com 4 simulados por mês. Fora da comparação: a oferta de teste da loja (R$ 4,99 no Pix, uma vez por conta) e o pacote Segurança de Dados.</p>
       <noscript><p><strong>Para simular, ative o JavaScript do navegador, ou escreva para <a href="mailto:contato@cordel2pontozero.com">contato@cordel2pontozero.com</a>.</strong></p></noscript>
 
       <div class="sim-grade">
@@ -390,12 +405,28 @@
             <p class="ajuda">Com mais simulados no mês, cada um custa menos.</p>
           </fieldset>
 
+          <fieldset class="campo">
+            <legend>De quando a quando?</legend>
+            <!-- As datas que abrem aqui são as de PERIODO, em precos.js (conferido por testes/precos.mjs). -->
+            <div class="datas">
+              <label for="inicio">Início<input id="inicio" type="date" value="2027-03-01" min="2027-01-01" max="2028-12-31" aria-describedby="ajuda-periodo erro-periodo"></label>
+              <label for="fim">Fim<input id="fim" type="date" value="2027-11-07" min="2027-01-01" max="2028-12-31" aria-describedby="ajuda-periodo erro-periodo"></label>
+            </div>
+            <p class="ajuda" id="ajuda-periodo">Mude as datas conforme o calendário da escola.</p>
+            <p class="erro-periodo" id="erro-periodo" role="alert"></p>
+          </fieldset>
+
           <div class="campo">
             <label for="professores">Quantos professores vão acompanhar?</label>
             <div class="linha-numero">
               <input id="professores" type="number" inputmode="numeric" min="0" max="100000" step="1" value="3" aria-describedby="ajuda-professores">
             </div>
             <p class="ajuda" id="ajuda-professores">Não muda o preço.</p>
+          </div>
+
+          <div class="campo">
+            <label class="caixa simples" for="seguranca"><input id="seguranca" type="checkbox" aria-describedby="ajuda-seguranca"> Somar o pacote Segurança de Dados</label>
+            <p class="ajuda" id="ajuda-seguranca">Em preparação. Mais R$ 1,00 por simulado. <a href="#seguranca-dados">Ver o que é</a></p>
           </div>
 
           <div class="inclusos">
@@ -415,8 +446,15 @@
           <div class="numeros">
             <div class="numero"><span>Total por mês</span><strong id="r-mensal">–</strong><small id="r-mensal-qtd"></small></div>
             <div class="numero"><span id="r-rotulo">Preço por simulado</span><strong id="r-preco">–</strong><small>correção, reescrita e painel do professor</small></div>
-            <div class="numero largo"><span>De março à primeira semana de novembro</span><strong id="r-periodo">–</strong><small id="r-periodo-qtd"></small></div>
+            <div class="numero largo"><span id="r-periodo-rotulo">De 1º de março a 7 de novembro de 2027</span><strong id="r-periodo">–</strong><small id="r-periodo-qtd"></small></div>
           </div>
+          <details class="meses">
+            <summary>Ver mês a mês</summary>
+            <table id="r-meses">
+              <thead><tr><th scope="col">Mês</th><th scope="col">Simulados por estudante</th><th scope="col">Valor da turma</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </details>
           <ul class="dicas" id="r-dicas"></ul>
           <div class="botoes">
             <a class="botao" href="#agendar">Agendar demonstração</a>
@@ -433,16 +471,16 @@
           <table id="tabela-precos">
             <thead><tr><th scope="col">Estudantes</th><th scope="col">1 por mês</th><th scope="col">2 por mês</th><th scope="col">3 por mês</th><th scope="col">4 por mês</th></tr></thead>
             <tbody>
-              <tr><th scope="row">1º ao 40º estudante</th><td>R$ 6,90</td><td>R$ 6,00</td><td>R$ 5,70</td><td>R$ 5,50</td></tr>
-              <tr><th scope="row">41º ao 59º estudante</th><td>R$ 5,90</td><td>R$ 5,00</td><td>R$ 4,70</td><td>R$ 4,50</td></tr>
-              <tr><th scope="row">60º ao 79º estudante</th><td>R$ 5,70</td><td>R$ 4,80</td><td>R$ 4,50</td><td>R$ 4,30</td></tr>
-              <tr><th scope="row">80º ao 99º estudante</th><td>R$ 5,50</td><td>R$ 4,60</td><td>R$ 4,30</td><td>R$ 4,10</td></tr>
-              <tr><th scope="row">100º estudante em diante</th><td>R$ 5,30</td><td>R$ 4,40</td><td>R$ 4,10</td><td>R$ 3,90</td></tr>
+              <tr><th scope="row">1º ao 40º estudante</th><td>R$ 5,60</td><td>R$ 5,40</td><td>R$ 5,30</td><td>R$ 5,20</td></tr>
+              <tr><th scope="row">41º ao 59º estudante</th><td>R$ 5,40</td><td>R$ 5,20</td><td>R$ 5,10</td><td>R$ 5,00</td></tr>
+              <tr><th scope="row">60º ao 79º estudante</th><td>R$ 5,20</td><td>R$ 5,00</td><td>R$ 4,90</td><td>R$ 4,80</td></tr>
+              <tr><th scope="row">80º ao 99º estudante</th><td>R$ 5,00</td><td>R$ 4,80</td><td>R$ 4,70</td><td>R$ 4,60</td></tr>
+              <tr><th scope="row">100º estudante em diante</th><td>R$ 4,80</td><td>R$ 4,60</td><td>R$ 4,50</td><td>R$ 4,40</td></tr>
             </tbody>
           </table>
         </div>
         <div class="divisao" id="r-divisao" hidden><p>No plano que está no simulador:</p><ul class="faixas" id="r-faixas"></ul></div>
-        <p class="fonte">Preço por simulado. Cada faixa vale só para os estudantes que estão nela: numa escola com 50, os 40 primeiros pagam a 1ª linha e os outros 10, a 2ª. O menor preço é R$ 3,90: do 100º estudante em diante, com 4 simulados por mês.</p>
+        <p class="fonte">Preço por simulado. Cada faixa vale só para os estudantes que estão nela: numa escola com 50, os 40 primeiros pagam a 1ª linha e os outros 10, a 2ª. O menor preço é R$ 4,40: do 100º estudante em diante, com 4 simulados por mês. O pacote Segurança de Dados, em preparação, soma R$ 1,00 por simulado.</p>
       </details>
     </div>
   </section>
@@ -458,7 +496,7 @@
         <li><h3>Cadastro</h3><p>A instituição cadastra os estudantes e indica o e-mail de cada professor, que entra vinculado às suas turmas.</p></li>
         <li><h3>Formação e início</h3><p>Encontro ao vivo com os professores. Depois, a turma escreve.</p></li>
       </ol>
-      <p class="corpo"><strong>As turmas de 2027 começam em março (data preliminar).</strong> A versão para instituições está em piloto, e o lançamento está previsto para 2027. Este convite faz parte dele: na demonstração, vemos com você turmas, ritmo e data de início.</p>
+      <p class="corpo"><strong>As turmas de 2027 vão de março à primeira semana de novembro (datas preliminares).</strong> A versão para instituições está em piloto, e o lançamento está previsto para 2027. Este convite faz parte dele: na demonstração, vemos com você turmas, ritmo e data de início.</p>
       <div class="dois">
         <div class="uso">
           <h3>O que já funciona</h3>
@@ -474,6 +512,7 @@
             <li>O professor define o tema da turma</li>
             <li>O professor vê a evolução de cada estudante no painel</li>
             <li>O professor libera o resultado quando a redação vale nota</li>
+            <li>Pacote Segurança de Dados, com correção prevista em até 24 horas</li>
           </ul>
         </div>
       </div>
@@ -537,7 +576,7 @@
       <details><summary>Dá para usar desde o 1º ano?</summary><p>Sim. A instituição faz o cadastro e escolhe o foco de cada ano.</p></details>
       <details><summary>Atende estudantes com TEA?</summary><p>Sim. O estudante pode ligar a correção adaptada, sem laudo: os critérios são os mesmos, com flexibilidade na forma. A escolha é dele e só chega à escola com novo consentimento. Esse modo ainda não foi medido com o modelo atual, e o olhar do professor conta ainda mais. <a href="https://www.cordel2pontozero.com/s/Instrutivo_Avaliacao_Adaptada_TEA_Arara_v13.pdf" target="_blank" rel="noopener">Instrutivo para educadores (PDF)</a></p></details>
       <details><summary>Por que não usar um corretor gratuito?</summary><p>Ele costuma atender só o estudante. Com a Arara, o professor vê no painel os textos, as notas e os avisos da turma e recebe formação.</p></details>
-      <details><summary>Por que o 1º simulado do app do estudante custa R$ 4,99?</summary><p>É uma oferta de teste para conta individual, uma vez por conta. O plano da instituição traz o painel do professor, a formação e o contato com a equipe.</p></details>
+      <details><summary>Por que o 1º simulado do app do estudante custa R$ 4,99 no Pix?</summary><p>É uma oferta de teste para conta individual, uma vez por conta. O plano da instituição traz o painel do professor, a formação e o contato com a equipe.</p></details>
     </div>
   </section>
 
@@ -602,6 +641,7 @@
               <label class="caixa"><input id="i-proposta" type="checkbox" name="interesse" value="Receber a proposta"> Receber a proposta</label>
               <label class="caixa"><input id="i-demo" type="checkbox" name="interesse" value="Agendar a demonstração de 20 minutos"> Agendar a demonstração de 20 minutos</label>
               <label class="caixa"><input id="i-formacao" type="checkbox" name="interesse" value="Formação para os professores"> Formação para os professores</label>
+              <label class="caixa"><input id="i-seguranca" type="checkbox" name="interesse" value="Pacote Segurança de Dados (em preparação)"> Pacote Segurança de Dados (em preparação)</label>
               <label class="caixa"><input id="i-outra" type="checkbox" name="interesse" value="Outra conversa"> Outra conversa</label>
             </div>
           </fieldset>
@@ -643,9 +683,9 @@
   </div>
 </footer>
 
-<script src="assets/precos.js"></script>
-<script src="assets/app.js"></script>
-<script src="assets/interesse.js"></script>
-<script src="assets/demo.js"></script>
+<script src="assets/precos.js?v=20261229"></script>
+<script src="assets/app.js?v=20261229"></script>
+<script src="assets/interesse.js?v=20261229"></script>
+<script src="assets/demo.js?v=20261229"></script>
 </body>
 </html>

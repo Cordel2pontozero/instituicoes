@@ -373,6 +373,23 @@ table.bncc td strong { color: var(--azul-escuro); }
 .dicas li { margin-bottom: 4px; }
 .resultado .botoes .botao { flex: 1 1 200px; }
 .resultado .aviso { font-size: .86rem; color: #B9C0D0; margin: 16px 0 0; }
+.campo .caixa.simples { display: flex; gap: 10px; align-items: flex-start; margin: 0; cursor: pointer; line-height: 1.35; }
+.datas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.datas label { font-weight: 600; font-size: .95rem; min-width: 0; }
+.datas input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; min-height: 48px; font: inherit; font-weight: 700; padding: 8px 10px; border: 2px solid var(--borda-campo); border-radius: 10px; background: var(--branco); color: var(--tinta); }
+.datas input[aria-invalid="true"] { border-color: #B42318; }
+.erro-periodo { color: #B42318; font-weight: 600; font-size: .95rem; margin: 6px 0 0; }
+.erro-periodo:empty { display: none; }
+@media (max-width: 420px) { .datas { grid-template-columns: minmax(0, 1fr); } }
+.meses { margin: 0 0 18px; }
+.meses summary { padding: 8px 0; font-weight: 600; color: var(--branco); }
+.meses table { background: transparent; color: var(--branco); font-size: .95rem; }
+.meses th, .meses td { background: transparent; color: inherit; padding: 6px 8px 6px 0; border-bottom: 1px solid rgba(255, 255, 255, .16); text-align: right; vertical-align: bottom; white-space: normal; font-variant-numeric: tabular-nums; }
+.meses td { white-space: nowrap; }
+.meses th:first-child { text-align: left; }
+.seguranca { margin-top: 20px; }
+.seguranca ul { margin-bottom: 16px; }
+.em-preparo { display: inline-block; background: var(--laranja-claro); color: var(--tinta); border-radius: 999px; padding: 4px 14px; font-size: .9rem; font-weight: 700; margin: 0 0 12px; }
 @media (max-width: 480px) { .campos, .resultado { padding: 22px 18px; } .numero { padding: 12px; } .linha-numero input[type=number] { width: 92px; } }
 @media (max-width: 350px) { .numeros { grid-template-columns: minmax(0, 1fr); } }
 .divisao { margin-top: 14px; font-size: .95rem; }
